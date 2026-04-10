@@ -108,6 +108,24 @@
   @keyframes slide-up { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
   /* LOADING */
   #loading { text-align:center; padding:40px 20px; font-family:'Cormorant Garamond',serif; font-size:18px; color:var(--ink-lt); font-style:italic; }
+  /* ADD BET BUTTON */
+  .add-bet-btn { display:flex; align-items:center; justify-content:center; gap:8px; margin:16px 14px 0; padding:14px; background:var(--green-dark); color:var(--cream); border:none; border-radius:4px; font-family:'Cormorant Garamond',serif; font-size:18px; font-weight:700; font-style:italic; letter-spacing:0.5px; cursor:pointer; width:calc(100% - 28px); box-shadow:0 2px 8px rgba(0,0,0,0.15); transition:opacity 0.15s; }
+  .add-bet-btn:active { opacity:0.85; }
+  .add-bet-btn span { font-size:22px; font-style:normal; }
+  /* ADD BET MODAL */
+  #modal-overlay { display:none; position:fixed; inset:0; z-index:9998; background:rgba(0,0,0,0.6); align-items:flex-end; justify-content:center; }
+  #modal-overlay.show { display:flex; animation:fade-in 0.2s ease; }
+  #modal-box { background:#f5efe0; border-radius:12px 12px 0 0; padding:20px 16px 36px; width:100%; max-height:90vh; overflow-y:auto; border-top:4px solid var(--gold); }
+  #modal-box h2 { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700; font-style:italic; color:var(--ink); margin-bottom:16px; text-align:center; }
+  .form-row { margin-bottom:12px; }
+  .form-row label { display:block; font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--ink-lt); margin-bottom:4px; }
+  .form-row input, .form-row select, .form-row textarea { width:100%; padding:10px 12px; border:1px solid #c4b480; border-radius:4px; background:var(--white); font-family:'DM Sans',sans-serif; font-size:14px; color:var(--ink); outline:none; }
+  .form-row textarea { height:60px; resize:none; font-size:13px; }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color:var(--gold); }
+  .form-row-half { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  .modal-btns { display:flex; gap:8px; margin-top:16px; }
+  .modal-save { flex:2; padding:13px; background:var(--green-dark); color:var(--cream); border:none; border-radius:4px; font-family:'Cormorant Garamond',serif; font-size:17px; font-weight:700; font-style:italic; cursor:pointer; }
+  .modal-cancel { flex:1; padding:13px; background:transparent; color:var(--ink-lt); border:1px solid #c4b480; border-radius:4px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; }
   /* FOOTER */
   .footer { text-align:center; padding:28px 14px 0; }
   .footer-divider { width:120px; height:1px; background:#c4b480; margin:0 auto 12px; position:relative; }
@@ -142,8 +160,8 @@
   <div class="summary-grid">
     <div class="summary-card">
       <div class="summary-label">Total Staked</div>
-      <div class="summary-value" style="color:var(--gold)" id="s-staked">€420.00</div>
-      <div class="summary-sub" id="s-count">14 bets placed</div>
+      <div class="summary-value" style="color:var(--gold)" id="s-staked">€460.00</div>
+      <div class="summary-sub" id="s-count">15 bets placed</div>
     </div>
     <div class="summary-card">
       <div class="summary-label">Open Potential</div>
@@ -164,13 +182,80 @@
 </div>
 
 <div class="filters">
-  <button class="filter-btn active" onclick="setFilter('all')"  id="f-all">All (14)</button>
+  <button class="filter-btn active" onclick="setFilter('all')"  id="f-all">All (15)</button>
   <button class="filter-btn"        onclick="setFilter('open')" id="f-open">Open</button>
   <button class="filter-btn"        onclick="setFilter('won')"  id="f-won">Won</button>
   <button class="filter-btn"        onclick="setFilter('lost')" id="f-lost">Lost</button>
 </div>
 
 <div class="bets" id="bets-container"><div id="loading">Loading bets…</div></div>
+
+<button class="add-bet-btn" onclick="openModal()"><span>+</span> Add New Bet</button>
+
+<!-- ADD BET MODAL -->
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div id="modal-box">
+    <h2>+ Add New Bet</h2>
+    <div class="form-row">
+      <label>Bet Title</label>
+      <input type="text" id="f-label" placeholder="e.g. Rory McIlroy — Win Only" />
+    </div>
+    <div class="form-row">
+      <label>Detail / Description</label>
+      <textarea id="f-detail" placeholder="e.g. Win Only · The Masters 2026"></textarea>
+    </div>
+    <div class="form-row-half">
+      <div class="form-row" style="margin:0">
+        <label>Bet Type</label>
+        <select id="f-type">
+          <option value="outright">Outright</option>
+          <option value="eachway">Each Way</option>
+          <option value="accumulator">Acca</option>
+          <option value="treble">Treble</option>
+          <option value="matchbet">Matchbet</option>
+          <option value="two-chances">2-Chance</option>
+          <option value="special">Special</option>
+        </select>
+      </div>
+      <div class="form-row" style="margin:0">
+        <label>Odds</label>
+        <input type="text" id="f-odds" placeholder="e.g. 14/1" />
+      </div>
+    </div>
+    <div class="form-row-half">
+      <div class="form-row" style="margin:0">
+        <label>Stake (€)</label>
+        <input type="number" id="f-stake" placeholder="0.00" step="0.01" />
+      </div>
+      <div class="form-row" style="margin:0">
+        <label>Potential Return (€)</label>
+        <input type="number" id="f-returns" placeholder="0.00" step="0.01" />
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Bet ID (optional)</label>
+      <input type="text" id="f-betid" placeholder="e.g. O/1234567/0001234" />
+    </div>
+    <div class="form-row-half">
+      <div class="form-row" style="margin:0">
+        <label>🏆 Win Message</label>
+        <input type="text" id="f-winmsg" placeholder="e.g. GOUT" />
+      </div>
+      <div class="form-row" style="margin:0">
+        <label>❌ Lose Message</label>
+        <input type="text" id="f-losemsg" placeholder="e.g. MERP" />
+      </div>
+    </div>
+    <div class="form-row" style="background:#faf6ea;border:1px solid #e0d4aa;border-radius:4px;padding:8px 10px;">
+      <div style="font-size:9px;color:var(--ink-lt);letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:3px;">Win sub-message (optional)</div>
+      <input type="text" id="f-winsub" placeholder="e.g. He only went and did it!" style="border:none;background:transparent;padding:0;font-size:13px;width:100%;outline:none;" />
+    </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-save" onclick="saveBet()">Save Bet ✓</button>
+    </div>
+  </div>
+</div>
 
 <div class="footer">
   <div class="footer-divider"></div>
@@ -234,6 +319,7 @@ const BET_DEFS = [
       { name:'Haotong Li',       bet:'2-Ball R2 · vs Keefer',                   odds:'0.95/1' },
     ]},
   { id:'b14', type:'special',      label:'Score Special — R2 69 or Better',  detail:'McIlroy, DeChambeau, C.Young & P.Reed all shoot 69 or better', odds:'90/1',   stake:5,   returns:455,    betId:'O/5081412/0025731' },
+  { id:'b15', type:'eachway',      label:'Xander Schauffele — 2nd Round Leader', detail:'2nd Round Leader · Each Way · 1/4 Odds · 3 Places',           odds:'14/1',   stake:40,  returns:390,    betId:'O/5081412/0025733' },
 ];
 
 const TYPE_META = {
@@ -257,7 +343,41 @@ let statuses    = {};   // { b01: 'open', b02: 'won', … } — from Firebase
 let expandedId  = null;
 let currentFilter = 'all';
 
-// ── FIREBASE LISTENER — updates whenever anyone changes a status ──
+// ── ADD BET MODAL ──
+window.openModal = function() {
+  document.getElementById('modal-overlay').classList.add('show');
+  document.getElementById('f-label').focus();
+};
+window.closeModal = function() {
+  document.getElementById('modal-overlay').classList.remove('show');
+  ['f-label','f-detail','f-odds','f-stake','f-returns','f-betid','f-winmsg','f-losemsg','f-winsub'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f-type').selectedIndex = 0;
+};
+window.saveBet = function() {
+  const label   = document.getElementById('f-label').value.trim();
+  const detail  = document.getElementById('f-detail').value.trim();
+  const type    = document.getElementById('f-type').value;
+  const odds    = document.getElementById('f-odds').value.trim();
+  const stake   = parseFloat(document.getElementById('f-stake').value) || 0;
+  const returns = parseFloat(document.getElementById('f-returns').value) || 0;
+  const betId   = document.getElementById('f-betid').value.trim();
+  const winMsg  = document.getElementById('f-winmsg').value.trim() || 'GOUT';
+  const loseMsg = document.getElementById('f-losemsg').value.trim() || 'MERP';
+  const winSub  = document.getElementById('f-winsub').value.trim() || 'Get in!';
+  if (!label || !odds || !stake) {
+    alert('Please fill in at least Title, Odds and Stake.');
+    return;
+  }
+  const id = 'b' + Date.now();
+  BET_DEFS.push({ id, type, label, detail, odds, stake, returns, betId, winMsg, loseMsg, winSub, custom: true });
+  update(ref(db, 'bets/' + id), { status: 'open' });
+  statuses[id] = 'open';
+  closeModal();
+  updateSummary();
+  render();
+};
 onValue(ref(db, 'bets'), (snapshot) => {
   const data = snapshot.val() || {};
   // Merge: keep 'open' as default for any bet not yet in Firebase
@@ -273,8 +393,16 @@ window.setStatus = function(id, status) {
   const prev = statuses[id];
   statuses[id] = status;
   update(ref(db, 'bets/' + id), { status });
-  if (status === 'lost' && prev !== 'lost') showPopup('MERP', 'Better luck next time', 'merp');
-  if (status === 'won'  && prev !== 'won')  showPopup('GOUT', 'MAD BREN DOES IT AGAIN', 'gout');
+  const bet = BET_DEFS.find(b => b.id === id);
+  if (status === 'lost' && prev !== 'lost') {
+    const word = (bet && bet.loseMsg) ? bet.loseMsg : 'MERP';
+    showPopup(word, 'Better luck next time', 'merp', bet && bet.custom);
+  }
+  if (status === 'won' && prev !== 'won') {
+    const word = (bet && bet.winMsg)  ? bet.winMsg  : 'GOUT';
+    const sub  = (bet && bet.winSub)  ? bet.winSub  : 'MAD BREN DOES IT AGAIN';
+    showPopup(word, sub, 'gout', bet && bet.custom);
+  }
   updateSummary();
   render();
 };
@@ -288,10 +416,12 @@ window.setFilter = function(f) {
   render();
 };
 
-function showPopup(word, sub, type) {
+function showPopup(word, sub, type, noPhoto) {
   const el = document.getElementById('popup-overlay');
   document.getElementById('popup-word').textContent = word;
   document.getElementById('popup-sub').textContent  = sub;
+  // Hide Bren's photo for custom bets
+  document.getElementById('popup-photo').style.display = noPhoto ? 'none' : '';
   el.classList.remove('show','merp','gout');
   void el.offsetWidth;
   el.classList.add('show', type);
