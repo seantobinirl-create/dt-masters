@@ -160,8 +160,8 @@
   <div class="summary-grid">
     <div class="summary-card">
       <div class="summary-label">Total Staked</div>
-      <div class="summary-value" style="color:var(--gold)" id="s-staked">€460.00</div>
-      <div class="summary-sub" id="s-count">15 bets placed</div>
+      <div class="summary-value" style="color:var(--gold)" id="s-staked">€580.00</div>
+      <div class="summary-sub" id="s-count">18 bets placed</div>
     </div>
     <div class="summary-card">
       <div class="summary-label">Open Potential</div>
@@ -182,7 +182,7 @@
 </div>
 
 <div class="filters">
-  <button class="filter-btn active" onclick="setFilter('all')"  id="f-all">All (15)</button>
+  <button class="filter-btn active" onclick="setFilter('all')"  id="f-all">All (18)</button>
   <button class="filter-btn"        onclick="setFilter('open')" id="f-open">Open</button>
   <button class="filter-btn"        onclick="setFilter('won')"  id="f-won">Won</button>
   <button class="filter-btn"        onclick="setFilter('lost')" id="f-lost">Lost</button>
@@ -320,6 +320,22 @@ const BET_DEFS = [
     ]},
   { id:'b14', type:'special',      label:'Score Special — R2 69 or Better',  detail:'McIlroy, DeChambeau, C.Young & P.Reed all shoot 69 or better', odds:'90/1',   stake:5,   returns:455,    betId:'O/5081412/0025731' },
   { id:'b15', type:'eachway',      label:'Xander Schauffele — 2nd Round Leader', detail:'2nd Round Leader · Each Way · 1/4 Odds · 3 Places',           odds:'14/1',   stake:40,  returns:390,    betId:'O/5081412/0025733' },
+  { id:'b16', type:'treble',       label:'Top Region Treble',                    detail:'Straka (Top European) · Matsuyama (Top Asian) · Reed (Top USA)', odds:'38.72/1',stake:20,  returns:794.44, betId:'O/5081412/0025762',
+    winMsg:'GOUT', loseMsg:'LOST - WORSE THAN THE DOIREANN THING!', winSub:'MAD BREN DOES IT AGAIN',
+    legs:[
+      { name:'Sepp Straka',         bet:'Top Continental European · Top Region', odds:'4/1'  },
+      { name:'Hideki Matsuyama',    bet:'Top Asian · Top Region',                odds:'5/6'  },
+      { name:'Patrick Reed',        bet:'Top USA · Top Region',                  odds:'10/3' },
+    ]},
+  { id:'b17', type:'special',       label:'Rose, Fleetwood & Lowry — Shoot 70 or Better R3', detail:'All three to shoot 70 or better · Round 3 Score Special', odds:'13/2', stake:50, returns:375, betId:'',
+    winMsg:'GOUT', loseMsg:'LOST - WORSE THAN THE DOIREANN THING!', winSub:'MAD BREN DOES IT AGAIN' },
+  { id:'b18', type:'treble',        label:'2-Ball Treble Round 3',               detail:'McNealy (4/7) · B.Campbell (2/1) · A.Scott (4/6)',               odds:'6.86/1', stake:50,  returns:392.86, betId:'O/5081412/0025757',
+    winMsg:'GOUT', loseMsg:'LOST - WORSE THAN THE DOIREANN THING!', winSub:'MAD BREN DOES IT AGAIN',
+    legs:[
+      { name:'Maverick McNealy',    bet:'2-Ball R3 · vs Garcia',                 odds:'4/7'  },
+      { name:'Brian Campbell',      bet:'2-Ball R3 · vs Morikawa',               odds:'2/1'  },
+      { name:'Adam Scott',          bet:'2-Ball R3 · vs Stevens',                odds:'4/6'  },
+    ]},
 ];
 
 const TYPE_META = {
